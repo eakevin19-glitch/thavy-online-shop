@@ -57,6 +57,7 @@ def init_db():
                 ("Classic Oversized Tee","Clothing","Comfortable everyday oversized T-shirt.",12.00,25,""),
                 ("Daily Moisturizing Cream","Skincare","Lightweight daily face moisturizer.",9.50,30,""),
             ])
+        c.execute("INSERT INTO settings(key,value) VALUES('store_name','ThavyShop') ON CONFLICT(key) DO UPDATE SET value='ThavyShop'")
 
 def admin_required(fn):
     @wraps(fn)
@@ -222,7 +223,7 @@ def checkout():
             flash("ABA PayWay មិនទាន់កំណត់ត្រឹមត្រូវ៖ "+str(e),"error")
             return redirect(url_for("home"))
     payment_label = "BANK TRANSFER - AWAITING CONFIRMATION" if method=="bank" else "COD"
-    ok,_=telegram_send(f"🛍️ NEW THAVY ORDER\nOrder: {code}\nCustomer: {name}\nPhone: {phone}\nAddress: {address}\nItems: {json.dumps(items,ensure_ascii=False)}\nTotal: {total:.2f} {cfg('STORE_CURRENCY','USD')}\nPayment: {payment_label}")
+    ok,_=telegram_send(f"🛍️ NEW THAVYSHOP ORDER\nOrder: {code}\nCustomer: {name}\nPhone: {phone}\nAddress: {address}\nItems: {json.dumps(items,ensure_ascii=False)}\nTotal: {total:.2f} {cfg('STORE_CURRENCY','USD')}\nPayment: {payment_label}")
     return redirect(url_for("order_success",code=code))
 
 @app.route("/payway/callback", methods=["POST"])
@@ -374,7 +375,7 @@ def update_order(oid):
     return redirect(url_for("admin_dashboard"))
 
 @app.route("/health")
-def health(): return jsonify({"ok":True,"store":"Thavy"})
+def health(): return jsonify({"ok":True,"store":"ThavyShop"})
 
 @app.errorhandler(404)
 def not_found(e): return render_template("404.html"),404
