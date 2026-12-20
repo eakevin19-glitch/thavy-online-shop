@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 from functools import wraps
 from urllib.parse import urljoin
 import requests
-from flask import Flask, render_template, request, redirect, url_for, session, flash, abort, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, abort, jsonify, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
@@ -378,6 +378,23 @@ def health(): return jsonify({"ok":True,"store":"Thavy"})
 
 @app.errorhandler(404)
 def not_found(e): return render_template("404.html"),404
+
+def pwa_file(filename):
+    if os.path.isdir(os.path.join(app.root_path, "static")):
+        return send_from_directory(os.path.join(app.root_path, "static"), filename)
+    return send_from_directory(app.root_path, filename)
+
+@app.route("/assets/<filename>")
+def assets_pwa(filename):
+    if filename in ("manifest.json","icon.svg","sw.js"):
+        return pwa_file(filename)
+    abort(404)
+
+@app.route("/static/<filename>")
+def static_pwa(filename):
+    if filename in ("manifest.json","icon.svg","sw.js"):
+        return pwa_file(filename)
+    abort(404)
 
 init_db()
 if __name__=="__main__":

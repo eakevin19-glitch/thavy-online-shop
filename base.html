@@ -1,5 +1,12 @@
 <!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ store_name }} | Fashion & Beauty</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<meta name="theme-color" content="#1a1a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="{{store_name}}">
+<link rel="manifest" href="{{ url_for('static',filename='manifest.json') }}">
+<link rel="icon" href="{{ url_for('static',filename='icon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url_for('static',filename='icon.svg') }}">
 <body class="{{'store-page' if request.endpoint=='home' else ''}} theme-{{theme|default('black')}}"><header class="top"><a class="brand" href="/">{% if store_logo %}<img class="store-logo" src="{{store_logo}}" alt="{{store_name}}">{% else %}{{store_name|upper}}{% endif %}<span>{{store_tagline|upper}}</span></a><nav><a href="/">ហាងទំនិញ</a><a href="/?category=Clothing">ខោអាវ</a><a href="/?category=Skincare">ឡេលាបមុខ</a><a href="/admin">{% if admin_avatar %}<img class="admin-avatar" src="{{admin_avatar}}" alt="Admin">{% endif %}Admin</a><button class="cart-open" onclick="toggleCart()">កន្ត្រក <b id="cart-count">0</b></button></nav></header>
 {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flashwrap">{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}</div>{% endif %}{% endwith %}
 <main>{% block content %}{% endblock %}</main>
@@ -12,4 +19,10 @@
 <div id="cart-panel" class="cart-panel"><div class="cart-head"><b>កន្ត្រកទំនិញ</b><button onclick="toggleCart()">✕</button></div><div id="cart-items"></div><div class="cart-total">សរុប: <b id="cart-total">0.00</b> {{currency}}</div><button class="primary full" onclick="goCheckout()">បន្តទៅទូទាត់</button></div>
 <button class="chat-float" aria-label="Chat">💬</button><button class="floating-cart" onclick="toggleCart(true)" aria-label="Open cart">🛒</button>
 <button class="theme-button" id="theme-button" type="button" aria-label="Change website color" title="Change color">🎨</button>
-<script src="{{url_for('static',filename='app.js')}}"></script></body></html>
+<script src="{{url_for('static',filename='app.js')}}"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/assets/sw.js"));
+}
+</script>
+</body></html>
