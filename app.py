@@ -43,9 +43,16 @@ def init_db():
         CREATE TABLE IF NOT EXISTS admins(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password_hash TEXT);
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
         """)
-        if not c.execute("SELECT 1 FROM admins LIMIT 1").fetchone():
-            c.execute("INSERT INTO admins(username,password_hash) VALUES(?,?)",
-                      (os.getenv("ADMIN_USERNAME","admin"), generate_password_hash(os.getenv("ADMIN_PASSWORD","ChangeMe123!"))))
+admin = c.execute("SELECT * FROM admins LIMIT 1").fetchone()
+        env_password = os.getenv("ADMIN_PASSWORD")
+        if n
+            
+                      (os.getenv("ADMIN_USERNAME","admin"), generate_password_hash(env_password or "ChangeMe123!")))
+        elif env_password:
+            c.execute("UPDATE admins SET username=?, password_hash=? WHERE id=?",
+            
+            
+                      
         if not c.execute("SELECT 1 FROM products LIMIT 1").fetchone():
             c.executemany("INSERT INTO products(name,category,description,price,stock,image) VALUES(?,?,?,?,?,?)", [
                 ("Classic Oversized Tee","Clothing","Comfortable everyday oversized T-shirt.",12.00,25,""),
