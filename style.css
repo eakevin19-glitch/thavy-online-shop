@@ -13,6 +13,7 @@ body.theme-cherry.store-page,body.theme-cherry.store-page main,body.theme-cherry
 body.theme-black.store-page,body.theme-black.store-page main,body.theme-black.store-page .featured-section{background:#1a1a22}body.theme-black.store-page .top{background:#1f2130;border-bottom-color:#34374d}body.theme-black.store-page .social-footer{background:#171b33}
 .theme-button{position:fixed;left:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:0;background:#fff;color:#2e2e38;font-size:24px;z-index:31;box-shadow:0 8px 25px #0004;cursor:pointer}.theme-black .theme-button{background:#171b33;color:#fff}.theme-cherry .theme-button{background:#8d2f43;color:#fff}
 .store-logo,.admin-avatar,.profile-preview{aspect-ratio:1/1;border-radius:50%!important;object-fit:cover!important;clip-path:circle(50%)}.hero-art .hero-photo{border-radius:50%!important;object-fit:cover!important;aspect-ratio:1/1;max-width:300px;margin:auto}
+.hero-tag{display:none!important}.hero-art .hero-photo{width:300px;height:300px;border-radius:50%!important;object-fit:cover!important}.hero-art .hero-circle{display:none}
 body{font-family:'Noto Sans Khmer','DM Sans',Arial,sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3,.brand,.top nav,.primary,.social-card h2,.cart-open,.phone-link{font-family:'Noto Sans Khmer','DM Sans',Arial,sans-serif;font-weight:700}
 .top nav{font-size:14px}.hero p:not(.eyebrow){font-weight:500}.product-info h3{font-weight:700}.product-bottom b,.primary,.tiny,.phone-link{font-weight:700}
