@@ -135,6 +135,14 @@ def inject_globals():
         "telegram_url":setting("telegram_url","https://t.me/"),
         "contact_phone":setting("contact_phone","+855 96 450 0222"),
         "contact_location":setting("contact_location","Phnom Penh"),
+        "bank_name":setting("bank_name","ABA"),
+        "bank_account_name":setting("bank_account_name",""),
+        "bank_account_number":setting("bank_account_number",""),
+        "bank_qr":setting("bank_qr",""),
+        "bank_name":setting("bank_name","ABA"),
+        "bank_account_name":setting("bank_account_name",""),
+        "bank_account_number":setting("bank_account_number",""),
+        "bank_qr":setting("bank_qr",""),
     }
 
 @app.route("/")
@@ -160,6 +168,8 @@ def checkout():
     phone=request.form.get("phone","").strip()
     address=request.form.get("address","").strip()
     method=request.form.get("payment_method","cod")
+    if method not in ("payway","cod","bank"):
+        flash("វិធីទូទាត់មិនត្រឹមត្រូវ។","error"); return redirect(url_for("home"))
     raw=request.form.get("cart","[]")
     try: cart=json.loads(raw)
     except Exception: cart=[]
@@ -184,6 +194,9 @@ def checkout():
         if method=="cod":
             for it in items: c.execute("UPDATE products SET stock=stock-? WHERE id=?",(it["qty"],it["id"]))
             c.execute("UPDATE orders SET payment_status='UNPAID',order_status='PROCESSING' WHERE id=?",(oid,))
+        elif method=="bank":
+            for it in items: c.execute("UPDATE products SET stock=stock-? WHERE id=?",(it["qty"],it["id"]))
+            c.execute("UPDATE orders SET payment_status='AWAITING_TRANSFER',order_status='PROCESSING' WHERE id=?",(oid,))
     if method=="payway":
         try:
             fields={
@@ -206,7 +219,8 @@ def checkout():
             app.logger.exception("PayWay setup error")
             flash("ABA PayWay មិនទាន់កំណត់ត្រឹមត្រូវ៖ "+str(e),"error")
             return redirect(url_for("home"))
-    ok,_=telegram_send(f"🛍️ NEW THAVY ORDER\nOrder: {code}\nCustomer: {name}\nPhone: {phone}\nAddress: {address}\nItems: {json.dumps(items,ensure_ascii=False)}\nTotal: {total:.2f} {cfg('STORE_CURRENCY','USD')}\nPayment: COD")
+    payment_label = "BANK TRANSFER - AWAITING CONFIRMATION" if method=="bank" else "COD"
+    ok,_=telegram_send(f"🛍️ NEW THAVY ORDER\nOrder: {code}\nCustomer: {name}\nPhone: {phone}\nAddress: {address}\nItems: {json.dumps(items,ensure_ascii=False)}\nTotal: {total:.2f} {cfg('STORE_CURRENCY','USD')}\nPayment: {payment_label}")
     return redirect(url_for("order_success",code=code))
 
 @app.route("/payway/callback", methods=["POST"])
@@ -300,12 +314,14 @@ def save_profile():
             save_setting("store_name", store_name)
         if store_tagline:
             save_setting("store_tagline", store_tagline)
-        for key in ("facebook_url","tiktok_url","instagram_url","telegram_url","contact_phone","contact_location"):
+        for key in ("facebook_url","tiktok_url","instagram_url","telegram_url","contact_phone","contact_location","bank_name","bank_account_name","bank_account_number"):
             save_setting(key, request.form.get(key, "").strip())
         for key in ("store_logo", "admin_avatar", "hero_image"):
             old_value = setting(key)
             value = save_profile_upload(key, old_value)
             save_setting(key, value)
+        bank_qr = save_profile_upload("bank_qr", setting("bank_qr"))
+        save_setting("bank_qr", bank_qr)
         flash("រូបភាពគេហទំព័រត្រូវបានរក្សាទុក។","success")
     except Exception as e:
         flash("មិនអាចរក្សារូបភាពបាន៖ " + str(e),"error")
