@@ -127,7 +127,7 @@ def inject_globals():
         "currency":cfg("STORE_CURRENCY","USD"),
         "store_logo":setting("store_logo"),
         "admin_avatar":setting("admin_avatar"),
-        "hero_image":setting("hero_image"),
+        "hero_image":setting("hero_image") or setting("store_logo"),
         "store_tagline":setting("store_tagline","Fashion & Beauty"),
         "facebook_url":setting("facebook_url"),
         "tiktok_url":setting("tiktok_url"),
