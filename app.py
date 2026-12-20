@@ -384,17 +384,11 @@ def pwa_file(filename):
         return send_from_directory(os.path.join(app.root_path, "static"), filename)
     return send_from_directory(app.root_path, filename)
 
-@app.route("/assets/<filename>")
-def assets_pwa(filename):
-    if filename in ("manifest.json","icon.svg","sw.js"):
-        return pwa_file(filename)
-    abort(404)
-
-@app.route("/static/<filename>")
-def static_pwa(filename):
-    if filename in ("manifest.json","icon.svg","sw.js"):
-        return pwa_file(filename)
-    abort(404)
+@app.route("/assets/<path:filename>")
+def assets_file(filename):
+    if os.path.isdir(os.path.join(app.root_path, "static")):
+        return send_from_directory(os.path.join(app.root_path, "static"), filename)
+    return send_from_directory(app.root_path, filename)
 
 init_db()
 if __name__=="__main__":
