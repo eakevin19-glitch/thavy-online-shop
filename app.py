@@ -10,7 +10,9 @@ from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 
 load_dotenv()
-app = Flask(__name__)
+template_dir = "templates" if os.path.isdir(os.path.join(os.path.dirname(__file__), "templates")) else "."
+static_dir = "static" if os.path.isdir(os.path.join(os.path.dirname(__file__), "static")) else "."
+app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
 app.secret_key = os.getenv("SECRET_KEY", "change-this-before-deploy-" + secrets.token_hex(16))
 DB = os.getenv("DATABASE_PATH", "thavy.db")
 UPLOAD_DIR = os.path.join(app.root_path, "static", "uploads")
