@@ -17,6 +17,7 @@ app.secret_key = os.getenv("SECRET_KEY", "change-this-before-deploy-" + secrets.
 DB = os.getenv("DATABASE_PATH", "thavy.db")
 UPLOAD_DIR = os.path.join(app.root_path, "static", "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+UPLOAD_URL = "/static/uploads" if static_dir == "static" else "/assets/uploads"
 
 def db():
     con = sqlite3.connect(DB)
@@ -90,7 +91,7 @@ def save_profile_upload(field_name, old_value):
         raise ValueError("Image must be JPG, PNG, or WEBP")
     fname = secrets.token_hex(12) + ext
     f.save(os.path.join(UPLOAD_DIR, fname))
-    return "/static/uploads/" + fname
+    return UPLOAD_URL + "/" + fname
 
 def telegram_send(message):
     token, chat = cfg("TELEGRAM_BOT_TOKEN"), cfg("TELEGRAM_CHAT_ID")
@@ -299,7 +300,7 @@ def save_product():
         if f and f.filename:
             ext=os.path.splitext(secure_filename(f.filename))[1].lower()
             if ext not in [".jpg",".jpeg",".png",".webp"]: raise ValueError("Image must be JPG, PNG, or WEBP")
-            fname=secrets.token_hex(12)+ext; f.save(os.path.join(UPLOAD_DIR,fname)); image="/static/uploads/"+fname
+            fname=secrets.token_hex(12)+ext; f.save(os.path.join(UPLOAD_DIR,fname)); image=UPLOAD_URL+"/"+fname
         with db() as c:
             if pid:
                 c.execute("UPDATE products SET name=?,category=?,description=?,price=?,stock=?,image=?,active=? WHERE id=?",
