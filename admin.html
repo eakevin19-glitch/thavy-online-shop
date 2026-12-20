@@ -2,6 +2,7 @@
 <section class="panel profile-panel"><h2>រូបភាពគេហទំព័រ / Website Photos</h2><form method="post" action="/admin/profile/save" enctype="multipart/form-data" class="admin-form">
 <label>ឈ្មោះគេហទំព័រ (Website Name)<input name="store_name" value="{{profile.store_name}}" required></label>
 <label>ពាក្យស្លោក (Website Subtitle)<input name="store_tagline" value="{{profile.store_tagline}}" required></label>
+<label>Website Color Theme<select name="theme"><option value="white" {{'selected' if profile.theme=='white' else ''}}>White</option><option value="black" {{'selected' if profile.theme=='black' else ''}}>Black</option><option value="cherry" {{'selected' if profile.theme=='cherry' else ''}}>Cherry</option></select></label>
 <label>Facebook URL<input name="facebook_url" placeholder="https://facebook.com/..." value="{{profile.facebook_url}}"></label>
 <label>TikTok URL<input name="tiktok_url" placeholder="https://tiktok.com/@..." value="{{profile.tiktok_url}}"></label>
 <label>Instagram URL<input name="instagram_url" placeholder="https://instagram.com/..." value="{{profile.instagram_url}}"></label>

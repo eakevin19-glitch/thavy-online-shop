@@ -139,10 +139,12 @@ def inject_globals():
         "bank_account_name":setting("bank_account_name",""),
         "bank_account_number":setting("bank_account_number",""),
         "bank_qr":setting("bank_qr",""),
+        "theme":setting("theme","black"),
         "bank_name":setting("bank_name","ABA"),
         "bank_account_name":setting("bank_account_name",""),
         "bank_account_number":setting("bank_account_number",""),
         "bank_qr":setting("bank_qr",""),
+        "theme":setting("theme","black"),
     }
 
 @app.route("/")
@@ -316,6 +318,9 @@ def save_profile():
             save_setting("store_tagline", store_tagline)
         for key in ("facebook_url","tiktok_url","instagram_url","telegram_url","contact_phone","contact_location","bank_name","bank_account_name","bank_account_number"):
             save_setting(key, request.form.get(key, "").strip())
+        theme = request.form.get("theme","black").strip()
+        if theme in ("white","black","cherry"):
+            save_setting("theme", theme)
         for key in ("store_logo", "admin_avatar", "hero_image"):
             old_value = setting(key)
             value = save_profile_upload(key, old_value)
