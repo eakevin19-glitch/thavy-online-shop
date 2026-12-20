@@ -1,1 +1,17 @@
-{% extends "base.html" %}{% block content %}<section class="order-done"><div class="success-icon">✓</div><p class="eyebrow">THANK YOU</p><h1>អរគុណសម្រាប់ការកុម្ម៉ង់!</h1><p>លេខការបញ្ជាទិញ៖ <b>{{order.order_code}}</b></p><p>ស្ថានភាពទូទាត់៖ <b>{{order.payment_status}}</b></p><p>ស្ថានភាពការកុម្ម៉ង់៖ <b>{{order.order_status}}</b></p><p>សរុប៖ <b>{{"%.2f"|format(order.total)}} {{currency}}</b></p><a class="primary" href="/">ត្រឡប់ទៅហាង</a></section>{% endblock %}
+{% extends "base.html" %}{% block content %}
+<section class="order-done invoice-page">
+  <div class="success-icon no-print">✓</div>
+  <p class="eyebrow no-print">THANK YOU</p>
+  <h1 class="no-print">អរគុណសម្រាប់ការកុម្ម៉ង់!</h1>
+  <div class="invoice-actions no-print"><button type="button" class="primary" onclick="window.print()">Print Invoice</button><a class="invoice-close" href="/">Close</a></div>
+  <article class="invoice">
+    <header class="invoice-head"><h2>{{store_name}}</h2><p>{{contact_location}}</p><p>Tel: {{contact_phone}}</p></header>
+    <div class="invoice-line"></div>
+    <dl class="invoice-meta"><div><dt>Invoice #:</dt><dd>{{order.order_code}}</dd></div><div><dt>Date:</dt><dd>{{order.created_at}}</dd></div><div><dt>Customer:</dt><dd>{{order.customer_name}}</dd></div><div><dt>Phone:</dt><dd>{{order.phone}}</dd></div><div><dt>Type:</dt><dd>DELIVERY</dd></div><div><dt>Status:</dt><dd>{{order.order_status}}</dd></div><div><dt>Payment:</dt><dd>{{payment_name}}</dd></div><div><dt>Address:</dt><dd>{{order.address}}</dd></div></dl>
+    <div class="invoice-table"><div class="invoice-row invoice-table-head"><b>Item</b><b>Qty</b><b>Amount</b></div>{% for item in invoice_items %}<div class="invoice-row"><span>{{item.name}}</span><span>{{item.qty}}</span><span>{{"%.2f"|format(item.price * item.qty)}} {{currency}}</span></div>{% endfor %}</div>
+    <dl class="invoice-totals"><div><dt>Subtotal:</dt><dd>{{"%.2f"|format(order.total)}} {{currency}}</dd></div><div class="invoice-total"><dt>TOTAL:</dt><dd>{{"%.2f"|format(order.total)}} {{currency}}</dd></div></dl>
+    <p class="invoice-note"><b>Thank you for your visit!</b><br>{{store_name}}</p>
+  </article>
+  <a class="primary no-print" href="/">ត្រឡប់ទៅហាង</a>
+</section>
+{% endblock %}

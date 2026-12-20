@@ -57,7 +57,6 @@ def init_db():
                 ("Classic Oversized Tee","Clothing","Comfortable everyday oversized T-shirt.",12.00,25,""),
                 ("Daily Moisturizing Cream","Skincare","Lightweight daily face moisturizer.",9.50,30,""),
             ])
-        c.execute("INSERT INTO settings(key,value) VALUES('store_name','Thavyshop.com') ON CONFLICT(key) DO UPDATE SET value='Thavyshop.com'")
 
 def admin_required(fn):
     @wraps(fn)
@@ -124,7 +123,7 @@ def payway_base():
 @app.context_processor
 def inject_globals():
     return {
-        "store_name":setting("store_name","Thavyshop.com"),
+        "store_name":setting("store_name","ThavyShop"),
         "currency":cfg("STORE_CURRENCY","USD"),
         "store_logo":setting("store_logo"),
         "admin_avatar":setting("admin_avatar"),
@@ -223,7 +222,7 @@ def checkout():
             flash("ABA PayWay មិនទាន់កំណត់ត្រឹមត្រូវ៖ "+str(e),"error")
             return redirect(url_for("home"))
     payment_label = "BANK TRANSFER - AWAITING CONFIRMATION" if method=="bank" else "COD"
-    ok,_=telegram_send(f"🛍️ NEW THAVYSHOP.COM ORDER\nOrder: {code}\nCustomer: {name}\nPhone: {phone}\nAddress: {address}\nItems: {json.dumps(items,ensure_ascii=False)}\nTotal: {total:.2f} {cfg('STORE_CURRENCY','USD')}\nPayment: {payment_label}")
+    ok,_=telegram_send(f"🛍️ NEW THAVY ORDER\nOrder: {code}\nCustomer: {name}\nPhone: {phone}\nAddress: {address}\nItems: {json.dumps(items,ensure_ascii=False)}\nTotal: {total:.2f} {cfg('STORE_CURRENCY','USD')}\nPayment: {payment_label}")
     return redirect(url_for("order_success",code=code))
 
 @app.route("/payway/callback", methods=["POST"])
@@ -270,7 +269,9 @@ def payment_cancelled(code):
 def order_success(code):
     with db() as c: order=c.execute("SELECT * FROM orders WHERE order_code=?",(code,)).fetchone()
     if not order: abort(404)
-    return render_template("order.html", order=order)
+    items=json.loads(order["items_json"])
+    payment_name={"cod":"Cash on Delivery","bank":"Bank Transfer","payway":"ABA PayWay"}.get(order["payment_method"],order["payment_method"])
+    return render_template("order.html", order=order, invoice_items=items, payment_name=payment_name)
 
 @app.route("/admin/login", methods=["GET","POST"])
 def admin_login():
@@ -293,7 +294,7 @@ def admin_dashboard():
         orders=c.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 100").fetchall()
         stats=c.execute("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN payment_status='PAID' THEN total ELSE 0 END),0) revenue FROM orders").fetchone()
     profile={
-        "store_name":setting("store_name","Thavyshop.com"),
+        "store_name":setting("store_name","ThavyShop"),
         "store_tagline":setting("store_tagline","Fashion & Beauty"),
         "store_logo":setting("store_logo"),
         "admin_avatar":setting("admin_avatar"),
@@ -375,7 +376,7 @@ def update_order(oid):
     return redirect(url_for("admin_dashboard"))
 
 @app.route("/health")
-def health(): return jsonify({"ok":True,"store":"Thavyshop.com"})
+def health(): return jsonify({"ok":True,"store":"Thavy"})
 
 @app.errorhandler(404)
 def not_found(e): return render_template("404.html"),404
