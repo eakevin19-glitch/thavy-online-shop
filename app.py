@@ -12,8 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 template_dir = "templates" if os.path.isdir(os.path.join(os.path.dirname(__file__), "templates")) else "."
 static_dir = "static" if os.path.isdir(os.path.join(os.path.dirname(__file__), "static")) else "."
-static_url_path = "/static" if static_dir == "static" else "/assets"
-app = Flask(__name__, template_folder=template_dir, static_folder=static_dir, static_url_path=static_url_path)
+app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
 app.secret_key = os.getenv("SECRET_KEY", "change-this-before-deploy-" + secrets.token_hex(16))
 DB = os.getenv("DATABASE_PATH", "thavy.db")
 UPLOAD_DIR = os.path.join(app.root_path, "static", "uploads")
@@ -43,16 +42,14 @@ def init_db():
         CREATE TABLE IF NOT EXISTS admins(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password_hash TEXT);
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
         """)
-admin = c.execute("SELECT * FROM admins LIMIT 1").fetchone()
+        admin = c.execute("SELECT * FROM admins LIMIT 1").fetchone()
         env_password = os.getenv("ADMIN_PASSWORD")
-        if n
-            
+        if not admin:
+            c.execute("INSERT INTO admins(username,password_hash) VALUES(?,?)",
                       (os.getenv("ADMIN_USERNAME","admin"), generate_password_hash(env_password or "ChangeMe123!")))
         elif env_password:
             c.execute("UPDATE admins SET username=?, password_hash=? WHERE id=?",
-            
-            
-                      
+                      (os.getenv("ADMIN_USERNAME","admin"), generate_password_hash(env_password), admin["id"]))
         if not c.execute("SELECT 1 FROM products LIMIT 1").fetchone():
             c.executemany("INSERT INTO products(name,category,description,price,stock,image) VALUES(?,?,?,?,?,?)", [
                 ("Classic Oversized Tee","Clothing","Comfortable everyday oversized T-shirt.",12.00,25,""),
@@ -73,6 +70,27 @@ def money(v):
 
 def cfg(key, default=""):
     return os.getenv(key, default).strip()
+
+def setting(key, default=""):
+    with db() as c:
+        row = c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+    return row["value"] if row and row["value"] else default
+
+def save_setting(key, value):
+    with db() as c:
+        c.execute("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                  (key, value))
+
+def save_profile_upload(field_name, old_value):
+    f = request.files.get(field_name)
+    if not f or not f.filename:
+        return request.form.get(field_name + "_url", "").strip() or old_value
+    ext = os.path.splitext(secure_filename(f.filename))[1].lower()
+    if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
+        raise ValueError("Image must be JPG, PNG, or WEBP")
+    fname = secrets.token_hex(12) + ext
+    f.save(os.path.join(UPLOAD_DIR, fname))
+    return "/static/uploads/" + fname
 
 def telegram_send(message):
     token, chat = cfg("TELEGRAM_BOT_TOKEN"), cfg("TELEGRAM_CHAT_ID")
@@ -102,7 +120,13 @@ def payway_base():
 
 @app.context_processor
 def inject_globals():
-    return {"store_name":"Thavy", "currency":cfg("STORE_CURRENCY","USD")}
+    return {
+        "store_name":"Thavy",
+        "currency":cfg("STORE_CURRENCY","USD"),
+        "store_logo":setting("store_logo"),
+        "admin_avatar":setting("admin_avatar"),
+        "hero_image":setting("hero_image"),
+    }
 
 @app.route("/")
 def home():
@@ -242,7 +266,25 @@ def admin_dashboard():
         products=c.execute("SELECT * FROM products ORDER BY id DESC").fetchall()
         orders=c.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 100").fetchall()
         stats=c.execute("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN payment_status='PAID' THEN total ELSE 0 END),0) revenue FROM orders").fetchone()
-    return render_template("admin.html",products=products,orders=orders,stats=stats)
+    profile={
+        "store_logo":setting("store_logo"),
+        "admin_avatar":setting("admin_avatar"),
+        "hero_image":setting("hero_image"),
+    }
+    return render_template("admin.html",products=products,orders=orders,stats=stats,profile=profile)
+
+@app.route("/admin/profile/save", methods=["POST"])
+@admin_required
+def save_profile():
+    try:
+        for key in ("store_logo", "admin_avatar", "hero_image"):
+            old_value = setting(key)
+            value = save_profile_upload(key, old_value)
+            save_setting(key, value)
+        flash("រូបភាពគេហទំព័រត្រូវបានរក្សាទុក។","success")
+    except Exception as e:
+        flash("មិនអាចរក្សារូបភាពបាន៖ " + str(e),"error")
+    return redirect(url_for("admin_dashboard"))
 
 @app.route("/admin/product/save",methods=["POST"])
 @admin_required
