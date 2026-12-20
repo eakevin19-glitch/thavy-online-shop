@@ -1,5 +1,7 @@
 {% extends "base.html" %}{% block content %}<section class="admin"><div class="admin-head"><div><p class="eyebrow">STORE MANAGEMENT</p><h1>Admin Dashboard</h1></div><a href="/admin/logout">ចាកចេញ</a></div><div class="stats"><div><small>ការបញ្ជាទិញ</small><h2>{{stats.n}}</h2></div><div><small>ចំណូលដែលបានទូទាត់</small><h2>{{"%.2f"|format(stats.revenue)}} {{currency}}</h2></div><div><small>ទំនិញសរុប</small><h2>{{products|length}}</h2></div></div>
 <section class="panel profile-panel"><h2>រូបភាពគេហទំព័រ / Website Photos</h2><form method="post" action="/admin/profile/save" enctype="multipart/form-data" class="admin-form">
+<label>ឈ្មោះគេហទំព័រ (Website Name)<input name="store_name" value="{{profile.store_name}}" required></label>
+<label>ពាក្យស្លោក (Website Subtitle)<input name="store_tagline" value="{{profile.store_tagline}}" required></label>
 <label>រូបសញ្ញាហាង (Store Logo)<input name="store_logo_url" placeholder="Image URL (optional)" value="{{profile.store_logo}}"><input name="store_logo" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
 <label>រូបប្រូហ្វាល់អ្នកគ្រប់គ្រង (Admin Avatar)<input name="admin_avatar_url" placeholder="Image URL (optional)" value="{{profile.admin_avatar}}"><input name="admin_avatar" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
 <label>រូបបាណ័រ / Hero Image<input name="hero_image_url" placeholder="Image URL (optional)" value="{{profile.hero_image}}"><input name="hero_image" type="file" accept=".jpg,.jpeg,.png,.webp"></label>

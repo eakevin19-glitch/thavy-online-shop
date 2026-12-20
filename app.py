@@ -122,11 +122,12 @@ def payway_base():
 @app.context_processor
 def inject_globals():
     return {
-        "store_name":"Thavy",
+        "store_name":setting("store_name","Thavy"),
         "currency":cfg("STORE_CURRENCY","USD"),
         "store_logo":setting("store_logo"),
         "admin_avatar":setting("admin_avatar"),
         "hero_image":setting("hero_image"),
+        "store_tagline":setting("store_tagline","Fashion & Beauty"),
     }
 
 @app.route("/")
@@ -268,6 +269,8 @@ def admin_dashboard():
         orders=c.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 100").fetchall()
         stats=c.execute("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN payment_status='PAID' THEN total ELSE 0 END),0) revenue FROM orders").fetchone()
     profile={
+        "store_name":setting("store_name","Thavy"),
+        "store_tagline":setting("store_tagline","Fashion & Beauty"),
         "store_logo":setting("store_logo"),
         "admin_avatar":setting("admin_avatar"),
         "hero_image":setting("hero_image"),
@@ -278,6 +281,12 @@ def admin_dashboard():
 @admin_required
 def save_profile():
     try:
+        store_name = request.form.get("store_name", "").strip()
+        store_tagline = request.form.get("store_tagline", "").strip()
+        if store_name:
+            save_setting("store_name", store_name)
+        if store_tagline:
+            save_setting("store_tagline", store_tagline)
         for key in ("store_logo", "admin_avatar", "hero_image"):
             old_value = setting(key)
             value = save_profile_upload(key, old_value)
