@@ -8,3 +8,21 @@ function toggleCart(force){let p=document.getElementById('cart-panel');if(!p)ret
 function goCheckout(){if(!cart().length){alert('កន្ត្រកទទេ');return}location.href='/checkout'}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.addEventListener('DOMContentLoaded',renderCart);
+document.addEventListener('DOMContentLoaded',()=>{
+  const themes=['white','black','cherry'];
+  const body=document.body;
+  const button=document.getElementById('theme-button');
+  if(!button)return;
+  const saved=localStorage.getItem('thavy_theme');
+  if(saved && themes.includes(saved)){
+    body.classList.remove('theme-white','theme-black','theme-cherry');
+    body.classList.add('theme-'+saved);
+  }
+  button.addEventListener('click',()=>{
+    const current=themes.find(theme=>body.classList.contains('theme-'+theme))||'black';
+    const next=themes[(themes.indexOf(current)+1)%themes.length];
+    body.classList.remove(...themes.map(theme=>'theme-'+theme));
+    body.classList.add('theme-'+next);
+    localStorage.setItem('thavy_theme',next);
+  });
+});
