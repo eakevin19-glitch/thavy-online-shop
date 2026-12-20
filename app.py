@@ -129,6 +129,12 @@ def inject_globals():
         "admin_avatar":setting("admin_avatar"),
         "hero_image":setting("hero_image"),
         "store_tagline":setting("store_tagline","Fashion & Beauty"),
+        "facebook_url":setting("facebook_url"),
+        "tiktok_url":setting("tiktok_url"),
+        "instagram_url":setting("instagram_url"),
+        "telegram_url":setting("telegram_url","https://t.me/"),
+        "contact_phone":setting("contact_phone","+855 96 450 0222"),
+        "contact_location":setting("contact_location","Phnom Penh"),
     }
 
 @app.route("/")
@@ -275,6 +281,12 @@ def admin_dashboard():
         "store_logo":setting("store_logo"),
         "admin_avatar":setting("admin_avatar"),
         "hero_image":setting("hero_image"),
+        "facebook_url":setting("facebook_url"),
+        "tiktok_url":setting("tiktok_url"),
+        "instagram_url":setting("instagram_url"),
+        "telegram_url":setting("telegram_url","https://t.me/"),
+        "contact_phone":setting("contact_phone","+855 96 450 0222"),
+        "contact_location":setting("contact_location","Phnom Penh"),
     }
     return render_template("admin.html",products=products,orders=orders,stats=stats,profile=profile)
 
@@ -288,6 +300,8 @@ def save_profile():
             save_setting("store_name", store_name)
         if store_tagline:
             save_setting("store_tagline", store_tagline)
+        for key in ("facebook_url","tiktok_url","instagram_url","telegram_url","contact_phone","contact_location"):
+            save_setting(key, request.form.get(key, "").strip())
         for key in ("store_logo", "admin_avatar", "hero_image"):
             old_value = setting(key)
             value = save_profile_upload(key, old_value)
