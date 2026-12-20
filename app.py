@@ -123,7 +123,7 @@ def payway_base():
 @app.context_processor
 def inject_globals():
     return {
-        "store_name":setting("store_name","Thavy"),
+        "store_name":setting("store_name","ThavyShop"),
         "currency":cfg("STORE_CURRENCY","USD"),
         "store_logo":setting("store_logo"),
         "admin_avatar":setting("admin_avatar"),
@@ -292,7 +292,7 @@ def admin_dashboard():
         orders=c.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 100").fetchall()
         stats=c.execute("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN payment_status='PAID' THEN total ELSE 0 END),0) revenue FROM orders").fetchone()
     profile={
-        "store_name":setting("store_name","Thavy"),
+        "store_name":setting("store_name","ThavyShop"),
         "store_tagline":setting("store_tagline","Fashion & Beauty"),
         "store_logo":setting("store_logo"),
         "admin_avatar":setting("admin_avatar"),

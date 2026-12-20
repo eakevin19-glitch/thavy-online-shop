@@ -2,5 +2,5 @@
   <rect width="512" height="512" rx="256" fill="#1a1a22"/>
   <circle cx="256" cy="256" r="206" fill="#d6b59a"/>
   <rect x="128" y="192" width="256" height="128" rx="12" fill="#fff" transform="rotate(-7 256 256)"/>
-  <text x="256" y="267" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="700" letter-spacing="12" fill="#1a1a22">THAVY</text>
+  <text x="256" y="267" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" letter-spacing="4" fill="#1a1a22">THAVYSHOP</text>
 </svg>

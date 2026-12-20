@@ -1,7 +1,7 @@
 {
-  "name": "Thavy Fashion & Beauty",
-  "short_name": "Thavy",
-  "description": "Thavy Fashion & Beauty online shop",
+  "name": "ThavyShop Fashion & Beauty",
+  "short_name": "ThavyShop",
+  "description": "ThavyShop Fashion & Beauty online shop",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
