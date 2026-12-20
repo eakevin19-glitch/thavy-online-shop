@@ -1,6 +1,6 @@
 <!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ store_name }} | Fashion & Beauty</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
-<body><header class="top"><a class="brand" href="/">{% if store_logo %}<img class="store-logo" src="{{store_logo}}" alt="{{store_name}}">{% else %}{{store_name|upper}}{% endif %}<span>{{store_tagline|upper}}</span></a><nav><a href="/">ហាងទំនិញ</a><a href="/?category=Clothing">ខោអាវ</a><a href="/?category=Skincare">ឡេលាបមុខ</a><a href="/admin">{% if admin_avatar %}<img class="admin-avatar" src="{{admin_avatar}}" alt="Admin">{% endif %}Admin</a><button class="cart-open" onclick="toggleCart()">កន្ត្រក <b id="cart-count">0</b></button></nav></header>
+<body class="{{'store-page' if request.endpoint=='home' else ''}}"><header class="top"><a class="brand" href="/">{% if store_logo %}<img class="store-logo" src="{{store_logo}}" alt="{{store_name}}">{% else %}{{store_name|upper}}{% endif %}<span>{{store_tagline|upper}}</span></a><nav><a href="/">ហាងទំនិញ</a><a href="/?category=Clothing">ខោអាវ</a><a href="/?category=Skincare">ឡេលាបមុខ</a><a href="/admin">{% if admin_avatar %}<img class="admin-avatar" src="{{admin_avatar}}" alt="Admin">{% endif %}Admin</a><button class="cart-open" onclick="toggleCart()">កន្ត្រក <b id="cart-count">0</b></button></nav></header>
 {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flashwrap">{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}</div>{% endif %}{% endwith %}
 <main>{% block content %}{% endblock %}</main>
 <footer class="social-footer"><div class="social-card"><div class="brand">THAVY</div><h2>{{store_name}}-Online-Shop</h2><div class="social-links">
@@ -10,4 +10,5 @@
 <a class="social-link telegram" href="{{telegram_url or '#'}}" target="_blank" rel="noopener" aria-label="Telegram">➤</a>
 </div>{% if contact_phone %}<a class="phone-link" href="tel:{{contact_phone|replace(' ','')|replace('-','')}}">☎ {{contact_phone}}</a>{% endif %}{% if contact_location %}<p class="location">◎ {{contact_location}}</p>{% endif %}</div></footer>
 <div id="cart-panel" class="cart-panel"><div class="cart-head"><b>កន្ត្រកទំនិញ</b><button onclick="toggleCart()">✕</button></div><div id="cart-items"></div><div class="cart-total">សរុប: <b id="cart-total">0.00</b> {{currency}}</div><button class="primary full" onclick="goCheckout()">បន្តទៅទូទាត់</button></div>
+<button class="chat-float" aria-label="Chat">💬</button><button class="floating-cart" onclick="toggleCart(true)" aria-label="Open cart">🛒</button>
 <script src="{{url_for('static',filename='app.js')}}"></script></body></html>
