@@ -92,7 +92,7 @@ def payway_base():
 
 @app.context_processor
 def inject_globals():
-    return {"store_name":"Thavy", "currency":cfg("STORE_CURRENCY","USD")}
+    return {"store_name":"Thavyshop.com", "currency":cfg("STORE_CURRENCY","USD")}
 
 @app.route("/")
 def home():
@@ -276,7 +276,7 @@ def update_order(oid):
     return redirect(url_for("admin_dashboard"))
 
 @app.route("/health")
-def health(): return jsonify({"ok":True,"store":"ThavyShop"})
+def health(): return jsonify({"ok":True,"store":"Thavyshop.com"})
 
 @app.errorhandler(404)
 def not_found(e): return render_template("404.html"),404
